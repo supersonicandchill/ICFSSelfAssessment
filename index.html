@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Irreducible Growth Compass</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Barlow+Condensed:wght@400;600;700&display=swap');
+
+  :root {
+    --navy: #0f1e2e;
+    --navy-mid: #1a2d42;
+    --navy-light: #243a52;
+    --navy-card: #162234;
+    --orange: #e87a3a;
+    --orange-dim: #a85520;
+    --teal: #2c8c7c;
+    --teal-dim: #1d5f55;
+    --gold: #F5C800;
+    --gold-dim: #b89200;
+    --offwhite: #e8e0d4;
+    --muted: #7a8ea0;
+    --danger: #c0392b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--offwhite);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* --- BACKGROUND TEXTURE --- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 10%, rgba(44,140,124,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(232,122,58,0.07) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* --- SCREENS --- */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ===================== INTRO ===================== */
+  #intro {
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+  #intro.active {
+    display: flex;
+  }
+
+  .logo-mark {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .logo-mark svg { width: 100%; height: 100%; }
+
+  .title-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 8vw, 72px);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  h1 span { color: var(--orange); }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.7;
+    margin: 16px auto 40px;
+  }
+
+  .divider {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--orange));
+    margin: 0 auto 32px;
+    border-radius: 2px;
+    box-shadow: 0 0 12px rgba(245,200,0,0.4);
+  }
+
+  .three-pillars {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+  .pillar {
+    background: var(--navy-card);
+    border: 1px solid rgba(245,200,0,0.15);
+    border-top: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 16px 22px;
+    text-align: center;
+    min-width: 120px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pillar:hover {
+    border-top-color: var(--gold);
+    box-shadow: 0 4px 20px rgba(245,200,0,0.15);
+  }
+  .pillar-icon { font-size: 22px; margin-bottom: 6px; }
+  .pillar-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .btn-primary {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 16px 44px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background: #c4622a; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    margin-top: 12px;
+  }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+
+  .history-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ===================== QUIZ ===================== */
+  #quiz {
+    min-height: 100vh;
+    padding: 32px 20px 60px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+  .quiz-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--orange);
+  }
+  .progress-info {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+  }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--navy-light);
+    border-radius: 3px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--orange));
+    border-radius: 3px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 8px rgba(245,200,0,0.5);
+  }
+
+  .question-card {
+    background: var(--navy-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 36px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeSlide 0.35s ease;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--gold), var(--orange));
+    border-radius: 14px 0 0 14px;
+    box-shadow: 2px 0 10px rgba(245,200,0,0.25);
+  }
+
+  .q-number {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--offwhite);
+    margin-bottom: 28px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    background: var(--navy-mid);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 14px 18px;
+    text-align: left;
+    color: var(--offwhite);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option-btn:hover { border-color: var(--teal); background: rgba(44,140,124,0.12); }
+  .option-btn.selected { border-color: var(--orange); background: rgba(232,122,58,0.12); }
+  .option-letter {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--muted);
+    min-width: 18px;
+  }
+  .option-btn.selected .option-letter { color: var(--orange); }
+
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .btn-ghost {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 8px 0;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--offwhite); }
+  .btn-ghost:disabled { opacity: 0.3; cursor: default; }
+
+  .btn-next {
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-next:hover { background: var(--teal-dim); }
+  .btn-next:disabled { opacity: 0.3; cursor: default; }
+
+  /* ===================== RESULTS ===================== */
+  #results {
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .results-header { text-align: center; margin-bottom: 40px; }
+  .results-header .title-eyebrow { margin-bottom: 8px; }
+  .results-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 6vw, 56px);
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .results-header h2 span { color: var(--orange); }
+
+  .archetype-banner {
+    background: linear-gradient(135deg, var(--navy-card), var(--navy-light));
+    border: 1px solid rgba(245,200,0,0.2);
+    border-left: 5px solid var(--gold);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    box-shadow: 0 0 24px rgba(245,200,0,0.08), inset 0 0 40px rgba(245,200,0,0.03);
+  }
+  .archetype-icon { font-size: 48px; flex-shrink: 0; }
+  .archetype-text h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .archetype-text p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 500px;
+  }
+
+  /* RADAR */
+  .radar-wrap {
+    background: var(--navy-card);
+    border: 1px solid rgba(245,200,0,0.15);
+    border-radius: 14px;
+    padding: 32px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  #radarCanvas { max-width: 280px; max-height: 280px; }
+
+  .score-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 180px;
+  }
+  .score-item {}
+  .score-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .score-bar-wrap {
+    height: 6px;
+    background: var(--navy-light);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .score-bar-fill { height: 100%; border-radius: 6px; transition: width 1s ease; }
+  .score-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* DIMENSION CARDS */
+  .dimension-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .dim-card {
+    background: var(--navy-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .dim-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .dim-card.humility::before { background: var(--teal); }
+  .dim-card.ability::before  { background: var(--orange); }
+  .dim-card.drive::before    { background: var(--gold); }
+
+  .dim-card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .dim-card.humility .dim-card-title { color: var(--teal); }
+  .dim-card.ability  .dim-card-title { color: var(--orange); }
+  .dim-card.drive    .dim-card-title { color: var(--gold); }
+
+  .dim-tier {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .dim-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* GROWTH SECTION */
+  .growth-section {
+    background: var(--navy-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+  }
+  .growth-section h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(245,200,0,0.2);
+  }
+
+  .growth-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .growth-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .growth-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--orange);
+    opacity: 0.5;
+    min-width: 28px;
+    line-height: 1;
+    padding-top: 2px;
+  }
+  .growth-content h5 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--offwhite);
+    margin-bottom: 4px;
+  }
+  .growth-content p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* HISTORY */
+  .history-section {
+    background: var(--navy-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+  }
+  .history-section h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 20px;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 13px;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-date { color: var(--muted); font-size: 11px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; }
+  .history-arch { color: var(--gold); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 13px; }
+  .history-scores { display: flex; gap: 10px; }
+  .h-score {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+  }
+  .h-score.h { background: rgba(44,140,124,0.2); color: var(--teal); }
+  .h-score.a { background: rgba(232,122,58,0.2); color: var(--orange); }
+  .h-score.d { background: rgba(245,200,0,0.18); color: var(--gold); }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  /* HISTORY SCREEN */
+  #history-screen {
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  #history-screen h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  #history-screen h2 span { color: var(--teal); }
+
+  .history-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .history-card-full {
+    background: var(--navy-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 14px;
+  }
+  .hcf-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .hcf-arch {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: var(--gold);
+  }
+  .hcf-date {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+  }
+  .hcf-bars { display: flex; flex-direction: column; gap: 8px; }
+  .hcf-bar-row { display: flex; align-items: center; gap: 10px; }
+  .hcf-bar-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    min-width: 60px;
+  }
+  .hcf-bar-track {
+    flex: 1;
+    height: 5px;
+    background: var(--navy-light);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .hcf-bar-fill { height: 100%; border-radius: 5px; }
+  .hcf-pct {
+    font-size: 11px;
+    font-family: 'Barlow Condensed', sans-serif;
+    color: var(--offwhite);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    .question-card { padding: 24px 20px; }
+    .radar-wrap { flex-direction: column; }
+    .archetype-banner { flex-direction: column; }
+    .growth-section, .history-section { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== INTRO =================== -->
+<div id="intro" class="screen active">
+  <div class="logo-mark">
+    <svg viewBox="0 0 80 80" fill="none">
+      <circle cx="40" cy="40" r="38" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <path d="M40 8 L72 58 H8 Z" fill="none" stroke="#F5C800" stroke-width="1.5" opacity="0.7"/>
+      <circle cx="40" cy="36" r="10" fill="none" stroke="#2c8c7c" stroke-width="1.5"/>
+      <circle cx="40" cy="36" r="4" fill="#F5C800" opacity="0.9"/>
+      <line x1="40" y1="8"  x2="40" y2="26" stroke="#F5C800" stroke-width="1" opacity="0.5"/>
+      <line x1="72" y1="58" x2="53" y2="43" stroke="#F5C800" stroke-width="1" opacity="0.5"/>
+      <line x1="8"  y1="58" x2="27" y2="43" stroke="#F5C800" stroke-width="1" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="title-eyebrow">Self-Assessment Tool</div>
+  <h1>Irreducible<br><span>Growth</span> Compass</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Twenty questions. Three dimensions. One honest look at where you stand — and where you're headed.</p>
+
+  <div class="three-pillars">
+    <div class="pillar">
+      <div class="pillar-icon">🌊</div>
+      <div class="pillar-label">Humility</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">⚡</div>
+      <div class="pillar-label">Ability</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🔥</div>
+      <div class="pillar-label">Drive</div>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="startQuiz()">Begin Assessment</button>
+  <br>
+  <button class="btn-secondary" onclick="showHistory()">View Growth History</button>
+  <div class="history-note" id="history-note"></div>
+</div>
+
+<!-- =================== QUIZ =================== -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-logo">Growth Compass</div>
+    <div class="progress-info" id="progress-info">1 of 20</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width:5%"></div>
+  </div>
+  <div id="question-area"></div>
+  <div class="quiz-nav">
+    <button class="btn-ghost" id="prev-btn" onclick="prevQ()" disabled>← Back</button>
+    <button class="btn-next" id="next-btn" onclick="nextQ()" disabled>Continue →</button>
+  </div>
+</div>
+
+<!-- =================== RESULTS =================== -->
+<div id="results" class="screen">
+  <div class="results-header">
+    <div class="title-eyebrow">Your Results</div>
+    <h2>Growth <span>Profile</span></h2>
+  </div>
+
+  <div class="archetype-banner" id="archetype-banner">
+    <div class="archetype-icon" id="archetype-icon">🧭</div>
+    <div class="archetype-text">
+      <h3 id="archetype-name">—</h3>
+      <p id="archetype-desc">—</p>
+    </div>
+  </div>
+
+  <div class="radar-wrap">
+    <canvas id="radarCanvas" width="280" height="280"></canvas>
+    <div class="score-legend" id="score-legend"></div>
+  </div>
+
+  <div class="dimension-cards" id="dimension-cards"></div>
+
+  <div class="growth-section" id="growth-section">
+    <h4>🌱 Your Growth Plan</h4>
+    <div id="growth-items"></div>
+  </div>
+
+  <div class="history-section" id="history-section" style="display:none">
+    <h4>📈 Your Progress Over Time</h4>
+    <div id="history-list"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" onclick="retake()">Retake Assessment</button>
+    <button class="btn-secondary" onclick="showHistory()">Full History</button>
+  </div>
+</div>
+
+<!-- =================== HISTORY SCREEN =================== -->
+<div id="history-screen" class="screen">
+  <div class="title-eyebrow" style="margin-bottom:8px">Growth Journey</div>
+  <h2><span>Your</span> History</h2>
+  <div class="divider" style="margin:16px 0 32px"></div>
+  <div id="history-full-list"></div>
+  <div class="actions" style="margin-top:24px">
+    <button class="btn-primary" onclick="startQuiz()">Take Assessment</button>
+    <button class="btn-secondary" onclick="showScreen('intro')">← Home</button>
+  </div>
+</div>
+
+
+<script>
+// ===================== QUESTIONS =====================
+// Each question tagged with dimension (H=Humility, A=Ability, D=Drive)
+// Score: answer index 0-3, mapped to 1-4 points. Higher = more of that trait.
+// Questions are deliberately indirect — no obvious category signals.
+
+const QUESTIONS = [
+  // HUMILITY (H)
+  {
+    dim: 'H',
+    text: "When someone corrects you in front of others, your first instinct is...",
+    opts: [
+      "Defend your position — you need to be seen as credible.",
+      "Listen politely but privately dismiss it if you disagree.",
+      "Take it seriously, even if the timing stings.",
+      "Thank them — being corrected publicly often helps others learn too."
+    ]
+  },
+  {
+    dim: 'H',
+    text: "You've just made a significant decision that turned out to be wrong. You...",
+    opts: [
+      "Focus on what circumstances contributed to the outcome.",
+      "Acknowledge it internally but downplay it externally.",
+      "Own it clearly and look for what you can learn.",
+      "Proactively name your mistake to the people it affected before they bring it up."
+    ]
+  },
+  {
+    dim: 'H',
+    text: "The person you report to consistently overlooks your ideas in meetings. You...",
+    opts: [
+      "Stop sharing ideas — why bother.",
+      "Mention it to peers to gauge if others feel the same.",
+      "Request a private conversation to understand the dynamic.",
+      "Reflect first on whether your ideas are landing clearly, then address it directly."
+    ]
+  },
+  {
+    dim: 'H',
+    text: "A newer team member offers a suggestion that's actually better than your current approach. You feel...",
+    opts: [
+      "Quietly threatened — this shouldn't be happening.",
+      "Neutral, but you're not sure you'd say so out loud.",
+      "Genuinely glad and quick to say it.",
+      "Excited — this is exactly the kind of environment you're trying to build."
+    ]
+  },
+  {
+    dim: 'H',
+    text: "How often do you ask for feedback on how you're coming across as a person — not just your work?",
+    opts: [
+      "Rarely or never — it feels unnecessary.",
+      "Occasionally, but only from people you trust deeply.",
+      "A few times a year in structured ways.",
+      "Regularly — you've built habits and relationships to keep this honest."
+    ]
+  },
+
+  // ABILITY (A)
+  {
+    dim: 'A',
+    text: "When you hit a problem you haven't seen before, you typically...",
+    opts: [
+      "Wait until you have more information before moving.",
+      "Ask someone else to take the lead.",
+      "Break it down and work through it methodically.",
+      "Find it energizing — novel problems are where you do your best work."
+    ]
+  },
+  {
+    dim: 'A',
+    text: "Thinking about the last major project you completed — how did the outcome compare to what you expected going in?",
+    opts: [
+      "I honestly didn't have clear expectations.",
+      "It fell short of what I hoped for.",
+      "It came in about where I expected.",
+      "I exceeded my own benchmark and learned enough to do better next time."
+    ]
+  },
+  {
+    dim: 'A',
+    text: "When you're explaining something complex to someone who doesn't have your background, you...",
+    opts: [
+      "Give them the full version — they'll follow.",
+      "Simplify it but feel mildly frustrated by the limitation.",
+      "Adjust your approach until they understand it.",
+      "See it as useful for yourself too — teaching clarifies what you actually know."
+    ]
+  },
+  {
+    dim: 'A',
+    text: "How do you handle a situation where you're clearly the least knowledgeable person in the room?",
+    opts: [
+      "Avoid drawing attention to yourself.",
+      "Observe quietly and ask questions only afterward.",
+      "Engage actively — you can still add perspective even without expertise.",
+      "Lean in hard — you've learned to extract the most from every room you're underprepared for."
+    ]
+  },
+  {
+    dim: 'A',
+    text: "When you look at the last six months of your performance, what's your honest read?",
+    opts: [
+      "I'm not sure — I don't review my performance much.",
+      "I've been maintaining, but not really pushing forward.",
+      "I've grown in at least one or two meaningful ways.",
+      "I can point to specific, measurable improvements and what drove them."
+    ]
+  },
+
+  // DRIVE (D)
+  {
+    dim: 'D',
+    text: "On a week with no obligations and no one counting on you, you would most likely...",
+    opts: [
+      "Rest, watch things, decompress.",
+      "Putter around without much structure.",
+      "Work on something that's been sitting on your list.",
+      "Build momentum on a project that matters to you — rest is better after progress."
+    ]
+  },
+  {
+    dim: 'D',
+    text: "You've committed to a goal that's taking longer than expected and results are unclear. You...",
+    opts: [
+      "Quietly let it fade — not everything works out.",
+      "Reassess whether the goal is actually worth it.",
+      "Recommit, even if you adjust the approach.",
+      "Get more focused — ambiguity and delay tend to sharpen your resolve."
+    ]
+  },
+  {
+    dim: 'D',
+    text: "When someone tells you a goal you're pursuing is probably not achievable, your reaction is...",
+    opts: [
+      "They're probably right — I reconsider.",
+      "I get discouraged, even if I push through.",
+      "I take it as data but stay the course unless they show me something concrete.",
+      "I get more motivated — skepticism has always been fuel for me."
+    ]
+  },
+  {
+    dim: 'D',
+    text: "How do you typically treat the hour right before bed?",
+    opts: [
+      "Fully off — screens, downtime, nothing productive.",
+      "Whatever happens to be there.",
+      "Sometimes I use it intentionally, sometimes not.",
+      "I often use it to prepare, reflect, or advance something I care about."
+    ]
+  },
+  {
+    dim: 'D',
+    text: "When a project you care about hits a major setback, your first 24 hours look like...",
+    opts: [
+      "I need significant time to process before I can move.",
+      "I feel it hard and need a few days.",
+      "I'm frustrated, but I'm problem-solving by end of day.",
+      "I'm already regrouping within hours — the setback becomes the next challenge."
+    ]
+  },
+
+  // MIXED — subtler balance questions
+  {
+    dim: 'H',
+    text: "You receive praise from leadership in front of the team. You...",
+    opts: [
+      "Absorb it — you've earned it.",
+      "Accept graciously and move on.",
+      "Acknowledge whoever contributed alongside you.",
+      "Redirect it toward the team and use it as a moment to reinforce what you all did."
+    ]
+  },
+  {
+    dim: 'A',
+    text: "You're preparing to lead something outside your comfort zone. You...",
+    opts: [
+      "Hope you can figure it out in the moment.",
+      "Do minimal prep and trust experience.",
+      "Research, rehearse, and have a plan.",
+      "Over-prepare, then iterate in real time — you know where your gaps are."
+    ]
+  },
+  {
+    dim: 'D',
+    text: "Looking at habits you said you'd build 12 months ago — how many are actually part of your life now?",
+    opts: [
+      "Few to none — life got in the way.",
+      "I started most but few stuck.",
+      "About half are consistent now.",
+      "Most are embedded — I track these kinds of things deliberately."
+    ]
+  },
+  {
+    dim: 'H',
+    text: "A peer is clearly struggling. You have the bandwidth to help, but it's not your job. You...",
+    opts: [
+      "Stay in your lane — you have enough to manage.",
+      "Check in once, then let them figure it out.",
+      "Make yourself available and check in regularly.",
+      "Step in proactively and advocate for them if the situation calls for it."
+    ]
+  },
+  {
+    dim: 'D',
+    text: "When you imagine who you want to be in five years, how concrete is that picture?",
+    opts: [
+      "Vague — I focus more on today.",
+      "General direction, not much detail.",
+      "A reasonably clear picture with some measurable markers.",
+      "Specific, written down, and I actively close the gap between now and then."
+    ]
+  }
+];
+
+// ===================== ARCHETYPES =====================
+function getArchetype(h, a, d) {
+  // Normalize to 0-1
+  const hn = h / 100, an = a / 100, dn = d / 100;
+  const avg = (hn + an + dn) / 3;
+
+  if (avg >= 0.82) return {
+    name: "The Complete Operator",
+    icon: "🧭",
+    desc: "High across all three dimensions. You bring skill, willingness to grow, and relentless forward motion. The rare combination that others feel before they can explain it.",
+    color: "#F5C800"
+  };
+  if (hn >= 0.75 && an >= 0.75 && dn < 0.55) return {
+    name: "The Wise Craftsman",
+    icon: "🔧",
+    desc: "Skilled and grounded, but your energy needs channeling. You know what's right — now you need the urgency to act on it consistently.",
+    color: "#2c8c7c"
+  };
+  if (hn < 0.5 && an >= 0.75 && dn >= 0.75) return {
+    name: "The Driven Expert",
+    icon: "⚡",
+    desc: "Capable and relentless, but your own growth may have a ceiling until you open to outside correction. Humility is the multiplier you're missing.",
+    color: "#e87a3a"
+  };
+  if (hn >= 0.75 && an < 0.5 && dn >= 0.75) return {
+    name: "The Motivated Learner",
+    icon: "📈",
+    desc: "You want it and you're coachable — the two things that can't be taught. Investing in competence will unlock everything the drive is already reaching for.",
+    color: "#e87a3a"
+  };
+  if (hn >= 0.75 && an >= 0.5 && dn >= 0.5) return {
+    name: "The Rising Leader",
+    icon: "🌅",
+    desc: "You're putting the pieces together. Humility is your foundation; keep building skill and consistency and the ceiling climbs.",
+    color: "#2c8c7c"
+  };
+  if (hn < 0.45 && an < 0.45 && dn >= 0.75) return {
+    name: "The Burning Fuse",
+    icon: "🔥",
+    desc: "Energy is not the issue. Direction and self-awareness are. Without them, drive burns resources instead of building them.",
+    color: "#c0392b"
+  };
+  if (hn >= 0.75 && an < 0.45 && dn < 0.45) return {
+    name: "The Grounded Potential",
+    icon: "🌱",
+    desc: "You have the character — now it needs momentum. Your humility is real; pair it with urgency and a skill development plan.",
+    color: "#2c8c7c"
+  };
+  if (avg < 0.4) return {
+    name: "The Sleeping Giant",
+    icon: "💤",
+    desc: "There's more here than you're currently expressing. This assessment is the beginning — the fact that you took it matters.",
+    color: "#7a8ea0"
+  };
+  return {
+    name: "The Developing Leader",
+    icon: "🧩",
+    desc: "You're in the middle of something. Growth is happening — the question is whether you're directing it intentionally.",
+    color: "#F5C800"
+  };
+}
+
+// ===================== TIERS =====================
+function getTier(score) {
+  if (score >= 85) return "Mastery";
+  if (score >= 68) return "Proficient";
+  if (score >= 50) return "Developing";
+  if (score >= 30) return "Emerging";
+  return "Foundational";
+}
+
+// ===================== GROWTH ADVICE =====================
+function getGrowthAdvice(scores) {
+  const { H, A, D } = scores;
+  const advice = [];
+
+  // Humility advice
+  if (H < 50) {
+    advice.push({
+      dim: 'H', icon: '🌊',
+      title: "Build your feedback loop",
+      text: "Start small: ask one trusted person each month what they'd want to see more or less of from you. The goal isn't agreement — it's information. Leaders who don't invite correction eventually stop getting it."
+    });
+    advice.push({
+      dim: 'H', icon: '🤝',
+      title: "Practice public credit",
+      text: "Find one moment per week to specifically name what someone else contributed. This rewires how you see the people around you — and how they see you."
+    });
+  } else if (H < 75) {
+    advice.push({
+      dim: 'H', icon: '🌊',
+      title: "Deepen your self-awareness practice",
+      text: "You have a healthy baseline. Deepen it by journaling after difficult interactions — not what happened, but what you felt and why. Self-awareness gaps live in the moments we don't examine."
+    });
+  } else {
+    advice.push({
+      dim: 'H', icon: '🌊',
+      title: "Teach what you practice",
+      text: "Your humility is an asset — now make it contagious. Normalize feedback, model vulnerability in the right doses, and create space for others to be honest. Culture follows behavior."
+    });
+  }
+
+  // Ability advice
+  if (A < 50) {
+    advice.push({
+      dim: 'A', icon: '⚡',
+      title: "Identify your one skill gap",
+      text: "Don't try to build everything at once. What is the single skill, if developed, that would most expand your impact in the next 12 months? Focus there with deliberate practice — repetition with reflection."
+    });
+    advice.push({
+      dim: 'A', icon: '📚',
+      title: "Commit to a learning rhythm",
+      text: "30 minutes of focused learning per day compounds faster than you'd expect. Pair reading with application — knowledge that stays theoretical doesn't transfer to performance."
+    });
+  } else if (A < 75) {
+    advice.push({
+      dim: 'A', icon: '⚡',
+      title: "Push to the edge of your competence",
+      text: "You have real capability. Growth happens at the edge, not the center. Pursue the assignment that scares you a little. The discomfort is the signal — not the warning."
+    });
+  } else {
+    advice.push({
+      dim: 'A', icon: '⚡',
+      title: "Invest in range",
+      text: "You're strong in execution. Now develop the adjacent skills — communication, reading people, systems thinking — that turn individual ability into organizational impact."
+    });
+  }
+
+  // Drive advice
+  if (D < 50) {
+    advice.push({
+      dim: 'D', icon: '🔥',
+      title: "Reconnect with what matters",
+      text: "Low drive is rarely laziness — it's often disconnection. Write down what you're actually working toward and why it matters. Purpose is the engine. Without it, discipline is just willpower, and willpower runs dry."
+    });
+    advice.push({
+      dim: 'D', icon: '⏱️',
+      title: "Start with small wins",
+      text: "Build momentum with one non-negotiable daily action toward a meaningful goal. Identity precedes behavior: decide who you're becoming, then act accordingly."
+    });
+  } else if (D < 75) {
+    advice.push({
+      dim: 'D', icon: '🔥',
+      title: "Tighten your systems",
+      text: "You have drive — what you need are better structures. Review your weekly habits: which ones directly advance your most important goal? Cut the friction between you and the work that matters."
+    });
+  } else {
+    advice.push({
+      dim: 'D', icon: '🔥',
+      title: "Direct the engine",
+      text: "Your drive is real. Make sure it's aimed. High-drive leaders sometimes optimize speed over direction. Check quarterly: am I working hard at the right things?"
+    });
+  }
+
+  return advice;
+}
+
+// ===================== STATE =====================
+let currentQ = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  currentQ = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  renderQuestion();
+  showScreen('quiz');
+}
+
+function retake() { startQuiz(); }
+
+// ===================== RENDER QUESTION =====================
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const letters = ['A', 'B', 'C', 'D'];
+  const pct = Math.round(((currentQ + 1) / QUESTIONS.length) * 100);
+
+  document.getElementById('progress-info').textContent = `${currentQ + 1} of ${QUESTIONS.length}`;
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  const selected = answers[currentQ];
+
+  document.getElementById('question-area').innerHTML = `
+    <div class="question-card">
+      <div class="q-number">Question ${currentQ + 1}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">
+        ${q.opts.map((opt, i) => `
+          <button class="option-btn ${selected === i ? 'selected' : ''}"
+            onclick="selectAnswer(${i})">
+            <span class="option-letter">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('prev-btn').disabled = currentQ === 0;
+  document.getElementById('next-btn').disabled = selected === null;
+  document.getElementById('next-btn').textContent =
+    currentQ === QUESTIONS.length - 1 ? 'See Results →' : 'Continue →';
+}
+
+function selectAnswer(idx) {
+  answers[currentQ] = idx;
+  renderQuestion();
+}
+
+function nextQ() {
+  if (answers[currentQ] === null) return;
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+// ===================== SCORING =====================
+function calcScores() {
+  const dims = { H: { sum: 0, count: 0 }, A: { sum: 0, count: 0 }, D: { sum: 0, count: 0 } };
+  QUESTIONS.forEach((q, i) => {
+    if (answers[i] !== null) {
+      // answers 0-3, maps to 1-4 points
+      dims[q.dim].sum += answers[i] + 1;
+      dims[q.dim].count++;
+    }
+  });
+  // Max per question = 4, convert to 0-100
+  const score = {};
+  for (const d in dims) {
+    const max = dims[d].count * 4;
+    score[d] = max > 0 ? Math.round((dims[d].sum / max) * 100) : 0;
+  }
+  return score;
+}
+
+// ===================== SHOW RESULTS =====================
+function showResults() {
+  const scores = calcScores();
+  const archetype = getArchetype(scores.H, scores.A, scores.D);
+  const tierH = getTier(scores.H), tierA = getTier(scores.A), tierD = getTier(scores.D);
+  const growth = getGrowthAdvice(scores);
+
+  // Save to history
+  saveHistory({ scores, archetype: archetype.name, date: new Date().toISOString() });
+
+  // Archetype banner
+  document.getElementById('archetype-icon').textContent = archetype.icon;
+  document.getElementById('archetype-name').textContent = archetype.name;
+  document.getElementById('archetype-desc').textContent = archetype.desc;
+  document.getElementById('archetype-banner').style.borderLeftColor = archetype.color;
+
+  // Score legend
+  document.getElementById('score-legend').innerHTML = `
+    <div class="score-item">
+      <div class="score-label">Humility</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" style="width:${scores.H}%;background:var(--teal)"></div>
+      </div>
+      <div class="score-value" style="color:var(--teal)">${scores.H}% — ${tierH}</div>
+    </div>
+    <div class="score-item">
+      <div class="score-label">Ability</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" style="width:${scores.A}%;background:var(--orange)"></div>
+      </div>
+      <div class="score-value" style="color:var(--orange)">${scores.A}% — ${tierA}</div>
+    </div>
+    <div class="score-item">
+      <div class="score-label">Drive</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" style="width:${scores.D}%;background:var(--gold)"></div>
+      </div>
+      <div class="score-value" style="color:var(--gold)">${scores.D}% — ${tierD}</div>
+    </div>
+  `;
+
+  // Dimension cards
+  document.getElementById('dimension-cards').innerHTML = `
+    <div class="dim-card humility">
+      <div class="dim-card-title">Humility</div>
+      <div class="dim-tier">${tierH} — ${scores.H}%</div>
+      <div class="dim-desc">${getDimDesc('H', scores.H)}</div>
+    </div>
+    <div class="dim-card ability">
+      <div class="dim-card-title">Ability</div>
+      <div class="dim-tier">${tierA} — ${scores.A}%</div>
+      <div class="dim-desc">${getDimDesc('A', scores.A)}</div>
+    </div>
+    <div class="dim-card drive">
+      <div class="dim-card-title">Drive</div>
+      <div class="dim-tier">${tierD} — ${scores.D}%</div>
+      <div class="dim-desc">${getDimDesc('D', scores.D)}</div>
+    </div>
+  `;
+
+  // Growth items
+  document.getElementById('growth-items').innerHTML = growth.map((g, i) => `
+    <div class="growth-item">
+      <div class="growth-num">${i + 1}</div>
+      <div class="growth-content">
+        <h5>${g.icon} ${g.title}</h5>
+        <p>${g.text}</p>
+      </div>
+    </div>
+  `).join('');
+
+  // History in results
+  const history = loadHistory();
+  const histSec = document.getElementById('history-section');
+  if (history.length > 1) {
+    histSec.style.display = 'block';
+    const recent = history.slice(-5).reverse();
+    document.getElementById('history-list').innerHTML = recent.map(h => {
+      const d = new Date(h.date);
+      const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return `
+        <div class="history-item">
+          <span class="history-date">${label}</span>
+          <span class="history-arch">${h.archetype}</span>
+          <div class="history-scores">
+            <span class="h-score h">H:${h.scores.H}</span>
+            <span class="h-score a">A:${h.scores.A}</span>
+            <span class="h-score d">D:${h.scores.D}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    histSec.style.display = 'none';
+  }
+
+  showScreen('results');
+  setTimeout(() => drawRadar(scores), 100);
+}
+
+function getDimDesc(dim, score) {
+  const descs = {
+    H: {
+      Mastery: "You actively seek correction and create space for honesty around you. Others grow in your presence.",
+      Proficient: "You receive feedback well and generally put team before ego. A few blind spots remain worth examining.",
+      Developing: "You're coachable in comfortable situations, but defensiveness shows up under pressure.",
+      Emerging: "Self-awareness is growing, but the default is still self-protection over openness.",
+      Foundational: "Significant opportunity here. Humility is learnable — start by asking one honest question."
+    },
+    A: {
+      Mastery: "You bring real skill, and you know how to keep growing it. You're someone others learn from.",
+      Proficient: "Competent and still developing. You understand your craft well enough to identify your gaps.",
+      Developing: "Solid in familiar territory. You're building but haven't yet found your edge.",
+      Emerging: "Good instincts, but skill is still catching up to ambition.",
+      Foundational: "There's a gap between where you are and where you want to go. The bridge is deliberate practice."
+    },
+    D: {
+      Mastery: "You pursue what matters with discipline and recover fast from setbacks. Your output reflects your intention.",
+      Proficient: "Consistent follow-through on most things. Energy could use better direction on a few fronts.",
+      Developing: "Motivated in bursts. Building the discipline to make it a steady current.",
+      Emerging: "You want more than you're currently pursuing. Something is muting the drive — worth identifying.",
+      Foundational: "The fire is there. It needs a clearer target and a set of daily habits to feed it."
+    }
+  };
+  return descs[dim][getTier(score)];
+}
+
+// ===================== RADAR CHART =====================
+function drawRadar(scores) {
+  const canvas = document.getElementById('radarCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const R = Math.min(W, H) * 0.38;
+  ctx.clearRect(0, 0, W, H);
+
+  const dims = [
+    { label: 'HUMILITY', val: scores.H / 100, color: '#2c8c7c' },
+    { label: 'ABILITY',  val: scores.A / 100, color: '#e87a3a' },
+    { label: 'DRIVE',    val: scores.D / 100, color: '#F5C800' }
+  ];
+
+  const angles = dims.map((_, i) => (Math.PI * 2 * i / dims.length) - Math.PI / 2);
+
+  // Grid rings
+  for (let r = 0.25; r <= 1; r += 0.25) {
+    ctx.beginPath();
+    angles.forEach((a, i) => {
+      const x = cx + Math.cos(a) * R * r;
+      const y = cy + Math.sin(a) * R * r;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Spokes
+  angles.forEach(a => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // Fill polygon
+  ctx.beginPath();
+  dims.forEach((d, i) => {
+    const x = cx + Math.cos(angles[i]) * R * d.val;
+    const y = cy + Math.sin(angles[i]) * R * d.val;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(245,200,0,0.13)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(245,200,0,0.75)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Points
+  dims.forEach((d, i) => {
+    const x = cx + Math.cos(angles[i]) * R * d.val;
+    const y = cy + Math.sin(angles[i]) * R * d.val;
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = d.color;
+    ctx.fill();
+  });
+
+  // Labels
+  ctx.font = 'bold 10px Barlow Condensed, sans-serif';
+  ctx.textAlign = 'center';
+  dims.forEach((d, i) => {
+    const labelR = R + 24;
+    const x = cx + Math.cos(angles[i]) * labelR;
+    const y = cy + Math.sin(angles[i]) * labelR;
+    ctx.fillStyle = d.color;
+    ctx.fillText(d.label, x, y + 4);
+  });
+}
+
+// ===================== HISTORY =====================
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('igc_history') || '[]'); }
+  catch { return []; }
+}
+
+function saveHistory(entry) {
+  const h = loadHistory();
+  h.push(entry);
+  localStorage.setItem('igc_history', JSON.stringify(h));
+}
+
+function showHistory() {
+  const history = loadHistory();
+  const el = document.getElementById('history-full-list');
+
+  if (history.length === 0) {
+    el.innerHTML = '<div class="history-empty">No assessments taken yet. Take your first one to start tracking your growth.</div>';
+  } else {
+    const sorted = [...history].reverse();
+    el.innerHTML = sorted.map((h, idx) => {
+      const d = new Date(h.date);
+      const label = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      return `
+        <div class="history-card-full">
+          <div class="hcf-top">
+            <div class="hcf-arch">${h.archetype}</div>
+            <div class="hcf-date">${label}</div>
+          </div>
+          <div class="hcf-bars">
+            <div class="hcf-bar-row">
+              <div class="hcf-bar-label">Humility</div>
+              <div class="hcf-bar-track"><div class="hcf-bar-fill" style="width:${h.scores.H}%;background:var(--teal)"></div></div>
+              <div class="hcf-pct">${h.scores.H}%</div>
+            </div>
+            <div class="hcf-bar-row">
+              <div class="hcf-bar-label">Ability</div>
+              <div class="hcf-bar-track"><div class="hcf-bar-fill" style="width:${h.scores.A}%;background:var(--orange)"></div></div>
+              <div class="hcf-pct">${h.scores.A}%</div>
+            </div>
+            <div class="hcf-bar-row">
+              <div class="hcf-bar-label">Drive</div>
+              <div class="hcf-bar-track"><div class="hcf-bar-fill" style="width:${h.scores.D}%;background:var(--gold)"></div></div>
+              <div class="hcf-pct">${h.scores.D}%</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  showScreen('history-screen');
+}
+
+// ===================== INIT =====================
+(function init() {
+  const h = loadHistory();
+  const note = document.getElementById('history-note');
+  if (h.length > 0) {
+    const last = h[h.length - 1];
+    const d = new Date(last.date);
+    const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    note.textContent = `Last assessed: ${label} — ${last.archetype}`;
+  }
+})();
+</script>
+</body>
+</html>
